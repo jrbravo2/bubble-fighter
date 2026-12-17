@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BUBBLE FIGHTER 2D | 3vs3 물총 슈팅 아레나</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas" aria-label="버블파이터 2D 게임 화면"></canvas>
+
+    <!-- 상단 HUD (3컬럼 정중앙 스코어보드) -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="status-card">
+          <div class="hp-row">
+            <span class="hp-label">HP</span>
+            <div class="hp-bar-bg"><div id="hp-bar-fill" class="hp-bar-fill"></div></div>
+            <span id="hp-text" class="hp-text">100</span>
+          </div>
+          <div class="my-stats">
+            <span>팡 <strong id="my-bangs">0</strong></span>
+            <span>헬프 <strong id="my-helps">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 정중앙 3vs3 스코어보드 & 남은 시간 -->
+      <div class="hud-center">
+        <div class="scoreboard">
+          <div class="team-box blue">
+            <span class="team-name">BLUE</span>
+            <strong id="score-blue">0</strong>
+          </div>
+          <div class="timer-box">
+            <div id="timer-text" class="timer-text">03:00</div>
+            <div class="goal-text">목표 15 팡</div>
+          </div>
+          <div class="team-box red">
+            <strong id="score-red">0</strong>
+            <span class="team-name">RED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-mute" class="icon-btn" type="button" title="효과음 켜기/끄기">🔊</button>
+        <button id="btn-pause" class="icon-btn" type="button" title="일시정지 (P)">⏸️</button>
+      </div>
+    </header>
+
+    <!-- 우측 상단 킬/헬프 피드 -->
+    <div id="kill-feed" class="kill-feed hidden"></div>
+
+    <!-- 하단 중앙 무기 스위처 & 탄약/스킬 바 -->
+    <footer id="bottom-bar" class="bottom-bar hidden">
+      <div class="weapon-slots">
+        <button class="w-slot active" data-weapon="rifle" type="button">
+          <span class="w-key">1</span>
+          <span class="w-name">코튼 라이플</span>
+        </button>
+        <button class="w-slot" data-weapon="shotgun" type="button">
+          <span class="w-key">2</span>
+          <span class="w-name">버스트 샷건</span>
+        </button>
+        <button class="w-slot" data-weapon="sniper" type="button">
+          <span class="w-key">3</span>
+          <span class="w-name">스나이퍼</span>
+        </button>
+      </div>
+
+      <div class="ammo-skills">
+        <div class="ammo-box">
+          <span id="ammo-text" class="ammo-text">24 / 24</span>
+          <span id="reload-hint" class="reload-hint">R 재장전</span>
+        </div>
+        <button id="btn-bomb" class="skill-btn" type="button" title="물폭탄 (우클릭 / E)">
+          <span>💣 물폭탄</span>
+          <small id="bomb-cd">READY</small>
+        </button>
+        <button id="btn-roll" class="skill-btn" type="button" title="구르기 회피 (Space)">
+          <span>🌀 구르기</span>
+          <small id="roll-cd">READY</small>
+        </button>
+      </div>
+    </footer>
+
+    <!-- 모바일 전용 우측 사격 버튼 -->
+    <button id="btn-mobile-fire" class="mobile-fire-btn hidden" type="button">🔫<br />사격</button>
+
+    <!-- 시작 화면 -->
+    <section id="screen-start" class="overlay">
+      <div class="panel start-panel">
+        <div class="tag">3 vs 3 WATER ARENA SHOOTER</div>
+        <h1 class="game-title">BUBBLE FIGHTER 2D</h1>
+        <p class="subtitle">상대를 물방울에 가두고 가까이 부딪혀 <strong>팡!! (BANG)</strong> · 갇힌 아군은 부딪혀 <strong>헬프! (HELP)</strong></p>
+
+        <div class="stat-grid">
+          <div class="stat-box"><span>승리</span><strong id="st-wins">0</strong></div>
+          <div class="stat-box"><span>패배</span><strong id="st-losses">0</strong></div>
+          <div class="stat-box"><span>누적 팡</span><strong id="st-bangs">0</strong></div>
+          <div class="stat-box"><span>누적 헬프</span><strong id="st-helps">0</strong></div>
+        </div>
+
+        <div class="controls-box">
+          <div><strong>이동 / 구르기:</strong> <code>WASD</code> 또는 <code>방향키</code> · <code>Space</code> 구르기 회피</div>
+          <div><strong>조준 / 사격:</strong> <code>마우스 조준</code> + <code>좌클릭</code> 사격 · <code>우클릭</code> / <code>E</code> 물폭탄(벽 넘김)</div>
+          <div><strong>무기 교체:</strong> <code>1</code> 코튼 라이플 · <code>2</code> 버스트 샷건 · <code>3</code> 스나이퍼 · <code>R</code> 재장전</div>
+          <div><strong>핵심 룰:</strong> 적 HP가 0이 되면 물방울에 갇힙니다. 다가가서 부딪히면 <strong>팡!(+1점)</strong>, 시간이 지나면 풀려납니다!</div>
+        </div>
+
+        <button id="btn-start" class="btn primary lg" type="button">💦 3 vs 3 매치 시작!</button>
+      </div>
+    </section>
+
+    <!-- 일시정지 화면 -->
+    <section id="screen-pause" class="overlay hidden">
+      <div class="panel small-panel">
+        <h2>일시정지</h2>
+        <div class="btn-col">
+          <button id="btn-resume" class="btn primary" type="button">계속하기</button>
+          <button id="btn-restart" class="btn secondary" type="button">새 매치 시작</button>
+          <button id="btn-home" class="btn ghost" type="button">메인 화면으로</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 경기 결과 화면 -->
+    <section id="screen-result" class="overlay hidden">
+      <div class="panel result-panel">
+        <div id="res-tag" class="tag">VICTORY</div>
+        <h2 id="res-title">블루팀 승리!</h2>
+        <p id="res-sub" class="subtitle"></p>
+        <div class="stat-grid">
+          <div class="stat-box"><span>블루팀</span><strong id="res-blue">0</strong></div>
+          <div class="stat-box"><span>레드팀</span><strong id="res-red">0</strong></div>
+          <div class="stat-box"><span>내 팡(처치)</span><strong id="res-my-bangs">0</strong></div>
+          <div class="stat-box"><span>내 헬프</span><strong id="res-my-helps">0</strong></div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-rematch" class="btn primary" type="button">🔄 한 판 더!</button>
+          <button id="btn-result-home" class="btn secondary" type="button">메인으로</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
